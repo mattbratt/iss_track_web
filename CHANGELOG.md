@@ -2,6 +2,11 @@
 
 All notable changes to ISS Track (web) are listed here, newest first.
 
+## 1.4.0 - 2026-11-14
+
+### Added
+- **Grid locators.** Radio amateurs can type a Maidenhead grid locator, such as `EN71kb`, in the place search, and passes are predicted for the center of that square. Four, six and eight characters are accepted, in any letter case. A four-character locator is marked as coarse, because its square is about a hundred miles across. The site works the position out itself; a locator is not passed on to the place search service. Pass times for a locator are shown in your own time zone. Asked for by a visitor.
+
 ## 1.3.1 - 2026-11-10
 
 ### Fixed

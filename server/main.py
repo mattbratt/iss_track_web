@@ -28,6 +28,7 @@ from .hub import (
     parse_settings,
 )
 from .limits import RequestLimiter
+from .locator import locate
 from .vendor import WEB, WWW, engine
 from .video import LiveVideo
 
@@ -288,7 +289,13 @@ async def calendar(
 
 @app.get("/api/places")
 async def places(request: Request, q: str = Query(min_length=2, max_length=80)):
+    """Places matching what was typed: towns and cities by name, or the one
+    box a Maidenhead grid locator names. A locator is worked out here and is
+    never passed on to the place search service."""
     limited(request)
+    grid = locate(q)
+    if grid is not None:
+        return {"places": [grid]}
     hub: Hub = request.app.state.hub
     return {"places": await hub.places(q)}
 

@@ -21,6 +21,7 @@ See the [changelog](CHANGELOG.md) for what is new in each version.
 
 - **Use my location** asks your browser for its position once, and works with it rounded to about a kilometer.
 - **A place** finds a town or city by name. Pass times are shown in that place's own time zone.
+- **A grid locator**, for radio amateurs: type a Maidenhead locator such as `EN71kb` in the same box and passes are predicted for the center of that square. Four, six and eight characters are accepted; four is marked as coarse, because that square is about a hundred miles across.
 - Up to five recent places are offered again the next time you choose one.
 
 ## Privacy

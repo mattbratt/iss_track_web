@@ -87,6 +87,9 @@ function cleanObserver(raw) {
     latitude: Number(latitude.toFixed(2)),
     longitude: Number(longitude.toFixed(2)),
     timezone: String(raw.timezone || browserZone),
+    // A Maidenhead grid locator: the name is the locator, the position the
+    // center of its box, and the time zone the browser's (a box has none).
+    grid: Boolean(raw.grid),
   };
 }
 
@@ -355,7 +358,8 @@ function tick() {
 // ----- the place picker ---------------------------------------------------
 
 const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-const HISTORY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>';
+const GRID_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg>';
+const HISTORY_SVG ='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>';
 let searchTimer = null;
 let searchSeq = 0;
 
@@ -365,12 +369,23 @@ function coords(who) {
   return `${lat}, ${lon}`;
 }
 
+// How wide a coarse grid square is, in the page's units, to the nearest ten.
+function across(km) {
+  const value = Math.max(10, Math.round((metric ? km : km * 0.621371) / 10) * 10);
+  return `${value} ${metric ? 'km' : 'miles'}`;
+}
+
 function placeRow(who, icon, index, forget) {
-  const detail = [who.region, who.country].filter(Boolean).join(', ');
+  const name = who.grid ? `Grid ${who.name}` : who.name;
+  const detail = who.grid ? 'center of the square' : [who.region, who.country].filter(Boolean).join(', ');
+  const tip = who.grid
+    ? `GRID ${who.name}: predict passes for the center of this grid square.`
+    : `${who.name}: predict passes for this place.`;
   const current = observer && observer.kind === 'place'
     && observer.latitude === who.latitude && observer.longitude === who.longitude;
-  return `<button class="where-row" data-index="${index}" title="${S.escapeHtml(`${who.name}: predict passes for this place.`)}">${icon}`
-    + `<span class="where-text">${S.escapeHtml(who.name)} <span>${S.escapeHtml(detail)}</span></span>`
+  return `<button class="where-row" data-index="${index}" title="${S.escapeHtml(tip)}">${icon}`
+    + `<span class="where-text">${S.escapeHtml(name)} <span>${S.escapeHtml(detail)}</span></span>`
+    + (who.coarse ? S.pill('warn', 'Coarse', `COARSE: a four-character locator is a square about ${across(who.across_km)} across. Pass times are for its center.`) : '')
     + (current ? S.pill('on', 'Watching from here', 'WATCHING FROM HERE: the place passes are predicted for now.') : `<span class="where-coords">${coords(who)}</span>`)
     + (forget ? `<span class="where-forget" data-forget="${index}" role="button" aria-label="Forget this place" title="FORGET: remove this place from the recent list.">×</span>` : '')
     + '</button>';
@@ -384,8 +399,17 @@ function renderRecent() {
 let results = [];
 
 function renderResults(status) {
-  $('where-results').innerHTML = results.map((who, i) => placeRow(who, PIN_SVG, i, false)).join('')
+  const coarse = results.find((who) => who.coarse);
+  const hint = coarse
+    ? `This square is about ${across(coarse.across_km)} across. Add the next two letters of your locator for better pass times.`
+    : '';
+  $('where-results').innerHTML = results.map((who, i) => placeRow(who, who.grid ? GRID_SVG : PIN_SVG, i, false)).join('')
+    + (hint ? `<p class="ps-note where-coarse">${S.escapeHtml(hint)}</p>` : '')
     + (status ? `<p class="ps-note" style="margin:8px 4px">${S.escapeHtml(status)}</p>` : '');
+  // A grid square has no time zone of its own, so its times are the visitor's.
+  $('where-zone').textContent = results.some((who) => who.grid)
+    ? 'Pass times are shown in your own time zone for a grid locator.'
+    : "Pass times are shown in the place's own time zone.";
 }
 
 async function search(text) {
@@ -404,7 +428,16 @@ async function search(text) {
     }
     const found = (await response.json()).places || [];
     if (seq !== searchSeq) return;
-    results = found.map((row) => cleanObserver({ ...row, kind: 'place' })).filter(Boolean);
+    results = found.map((row) => {
+      const who = cleanObserver({ ...row, kind: 'place' });
+      // Only the result row needs to know a grid square is coarse; the
+      // click below cleans these two off again before the place is kept.
+      if (who && who.grid && row.coarse) {
+        who.coarse = true;
+        who.across_km = Number(row.across_km) || 0;
+      }
+      return who;
+    }).filter(Boolean);
     renderResults(results.length ? '' : `No place called "${text}" found.`);
   } catch (err) {
     if (seq !== searchSeq) return;
@@ -875,7 +908,7 @@ $('where-input').addEventListener('input', (event) => {
 });
 $('where-results').addEventListener('click', (event) => {
   const row = event.target.closest('.where-row');
-  if (row) chooseObserver(results[Number(row.dataset.index)]);
+  if (row) chooseObserver(cleanObserver(results[Number(row.dataset.index)]));
 });
 $('where-recent').addEventListener('click', (event) => {
   const forget = event.target.closest('[data-forget]');

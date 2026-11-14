@@ -670,6 +670,8 @@ a.icon-btn { text-decoration: none; }
   font-size: 1rem;
   line-height: 1;
 }
+.where-row .iss-pill { flex: none; }
+.where-coarse { margin: 6px 4px 2px; }
 .where-foot { margin: 14px 0 0; }
 #where-status.bad { color: var(--iss-warn); }
 #where-status:empty { display: none; }

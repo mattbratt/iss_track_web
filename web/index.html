@@ -130,12 +130,12 @@
     <p class="ps-h">Or a place</p>
     <div class="where-search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="where-input" type="search" placeholder="Search a town or city" autocomplete="off" aria-label="Search a town or city" title="PLACE SEARCH: type a town or city name." />
+      <input id="where-input" type="search" placeholder="Search a town, city or grid locator" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search a town, city or grid locator" title="PLACE SEARCH: type a town or city name, or a Maidenhead grid locator such as EN71kb." />
     </div>
     <div id="where-results" class="where-list"></div>
     <p class="ps-h" id="where-recent-title" hidden>Recent</p>
     <div id="where-recent" class="where-list"></div>
-    <p class="ps-note where-foot">Pass times are shown in the place's own time zone. <a href="/privacy/#location">How your location is used</a></p>
+    <p class="ps-note where-foot"><span id="where-zone">Pass times are shown in the place's own time zone.</span> <a href="/privacy/#location">How your location is used</a></p>
   </div>
 </div>
 
