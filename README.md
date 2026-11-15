@@ -148,7 +148,7 @@ To move to a newer engine, check out the new tag inside `vendor/iss_track` and c
 
 ### Lighter copies of the engine's files
 
-The integration's fonts, pictures and Moon library are made for a dashboard on a home network. The public site sends smaller copies of a few of them from `web/assets`, and leaves the originals alone: the fonts as WOFF2 in a Latin file and a file with the rest, the Moon picture at 128 pixels, and the library author's own minified build of the Moon library. `tools/asset_sources.json` records which originals the copies were made from, and a test fails when a newer engine changes one. Then make them again:
+The integration's fonts, pictures and Moon library are made for a dashboard on a home network. The public site sends smaller copies of a few of them from `web/assets`, and leaves the originals alone: the fonts as WOFF2 in a Latin file and a file with the rest, the Moon picture at 128 pixels, the station icon in 256 colors, and the library author's own minified build of the Moon library. `tools/asset_sources.json` records which originals the copies were made from, and a test fails when a newer engine changes one. Then make them again:
 
 ```
 pip install fonttools brotli pillow

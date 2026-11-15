@@ -129,7 +129,7 @@ def test_an_unchanged_script_costs_one_304(client):
 
 
 def test_pictures_and_fonts_are_kept_for_a_day(client):
-    for path in ("/vendor/images/mapday.jpg", "/vendor/images/iss_tiny.png",
+    for path in ("/vendor/images/mapday.jpg", "/assets/images/iss_tiny.png",
                  "/vendor/fonts/RobotoCondensed-Regular.ttf"):
         reply = client.get(path)
         assert reply.status_code == 200, path
@@ -169,7 +169,7 @@ def test_favicon_is_the_station_icon(client):
     assert icon.status_code == 200
     assert icon.headers["content-type"] == "image/png"
     assert icon.headers["cache-control"] == KEEP_A_DAY
-    assert icon.content == client.get("/vendor/images/iss_tiny.png").content
+    assert icon.content == client.get("/assets/images/iss_tiny.png").content
     assert icon.content.startswith(b"\x89PNG")
 
     head = client.head("/favicon.ico")

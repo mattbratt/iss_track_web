@@ -51,7 +51,7 @@ def test_every_copy_was_made_from_the_file_the_engine_ships_now():
     # minified build first).
     assert set(SOURCES) >= {
         "fonts/RobotoCondensed-Regular.latin.woff2", "fonts/RobotoCondensed-Bold.latin.woff2",
-        "images/moon_128.png", "astronomy.browser.min.js",
+        "images/moon_128.png", "images/iss_tiny.png", "astronomy.browser.min.js",
     }
     for copy, record in SOURCES.items():
         original = WWW / record["made_from"]
@@ -61,7 +61,7 @@ def test_every_copy_was_made_from_the_file_the_engine_ships_now():
         assert hashlib.sha256(data).hexdigest() == record["sha256"], f"{copy} is stale: {record['made_from']} changed"
     for copy in ("fonts/RobotoCondensed-Regular.latin.woff2", "fonts/RobotoCondensed-Regular.more.woff2",
                  "fonts/RobotoCondensed-Bold.latin.woff2", "fonts/RobotoCondensed-Bold.more.woff2",
-                 "images/moon_128.png", "astronomy.browser.min.js"):
+                 "images/moon_128.png", "images/iss_tiny.png", "astronomy.browser.min.js"):
         assert (ASSETS / copy).is_file(), copy
 
 
@@ -69,7 +69,15 @@ def test_the_pages_use_the_lighter_copies():
     index = (WEB / "index.html").read_text(encoding="utf-8")
     assert '<script src="/assets/astronomy.browser.min.js" defer></script>' in index
     assert "/vendor/astronomy.browser.js" not in index
-    assert "'/assets/images/moon_128.png'" in (WEB / "map.js").read_text(encoding="utf-8")
+    script = (WEB / "map.js").read_text(encoding="utf-8")
+    assert "'/assets/images/moon_128.png'" in script
+    assert "'/assets/images/iss_tiny.png'" in script
+    # The station icon is also the tab icon of every page, and is fetched early.
+    for page in ("index.html", "guide/index.html", "privacy/index.html"):
+        text = (WEB / page).read_text(encoding="utf-8")
+        assert '<link rel="icon" href="/assets/images/iss_tiny.png" />' in text, page
+        assert "/vendor/images/iss_tiny.png" not in text, page
+    assert '<link rel="preload" href="/assets/images/iss_tiny.png" as="image">' in index
     css = (WEB / "site.css").read_text(encoding="utf-8")
     assert "/vendor/fonts/" not in css and ".ttf" not in css
     found = {(face["url"], face["weight"]) for face in faces()}
@@ -123,6 +131,12 @@ def test_the_copies_are_as_small_as_promised():
     assert moon[:8] == b"\x89PNG\r\n\x1a\n"
     assert struct.unpack(">II", moon[16:24]) == (128, 128)
     assert len(moon) < 10_000
+    # The station icon keeps its size and shape, in fewer colors.
+    icon = (ASSETS / "images/iss_tiny.png").read_bytes()
+    original = (WWW / "images" / "iss_tiny.png").read_bytes()
+    assert icon[:8] == b"\x89PNG\r\n\x1a\n"
+    assert icon[16:24] == original[16:24]
+    assert len(icon) < len(original) / 4
 
 
 def test_the_minified_moon_library_gives_the_same_numbers():
@@ -158,6 +172,9 @@ def test_fonts_go_out_as_fonts_and_are_kept_for_a_day(client):
         assert reply.headers["cache-control"] == KEEP_A_DAY, path
     # The integration's own font files used to go out as "application/octet-stream".
     assert client.get("/vendor/fonts/RobotoCondensed-Regular.ttf").headers["content-type"] == "font/ttf"
+    icon = client.get("/assets/images/iss_tiny.png")
+    assert icon.headers["content-type"] == "image/png"
+    assert icon.headers["cache-control"] == KEEP_A_DAY
     moon = client.get("/assets/images/moon_128.png")
     assert moon.headers["content-type"] == "image/png"
     assert moon.headers["cache-control"] == KEEP_A_DAY

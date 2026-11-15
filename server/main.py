@@ -80,7 +80,7 @@ REVALIDATE = "no-cache"
 KEEP_A_DAY = "public, max-age=86400"
 KEPT_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".ttf", ".woff", ".woff2")
 CHECKED_SUFFIXES = (".html", ".js", ".mjs", ".css")
-FAVICON = WWW / "images" / "iss_tiny.png"
+FAVICON = WEB / "assets" / "images" / "iss_tiny.png"
 
 
 def cache_policy(path: str, status: int) -> str | None:

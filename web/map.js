@@ -14,7 +14,7 @@ let currentISS = { x: 0, y: 0, size: 50, valid: false };
 
 const DAYIMAGESRC = '/vendor/images/mapday.jpg';
 const NIGHTIMAGESRC = '/vendor/images/mapnight.jpg';
-const ISSIMAGESRC = '/vendor/images/iss_tiny.png';
+const ISSIMAGESRC = '/assets/images/iss_tiny.png';
 const SUNIMAGESRC = '/vendor/images/sun_128.png';
 const MOONIMAGESRC = '/assets/images/moon_128.png';
 
