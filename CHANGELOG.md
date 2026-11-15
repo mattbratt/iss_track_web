@@ -2,6 +2,11 @@
 
 All notable changes to ISS Track (web) are listed here, newest first.
 
+## 1.5.1 - 2026-11-15
+
+### Changed
+- **The privacy page explains how your settings are remembered without cookies.** They are kept in the browser's local storage, which the browser never sends anywhere by itself. The page now says so in plain words, at the top and in "What your browser remembers", and says what the site does see: the blurred position and the pass settings in a request for passes, and the place and settings in a calendar address. It also says that each browser and device keeps its own.
+
 ## 1.5.0 - 2026-11-15
 
 ### Changed

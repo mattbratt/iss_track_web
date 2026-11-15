@@ -226,6 +226,15 @@ def test_the_privacy_page_is_served_and_says_what_is_true(client):
     assert "it is Cloudflare, not this site, that records your internet address (IP address)" in visits
     # The site does see the address for a moment, and the page keeps saying so.
     assert "counts requests per internet address for a few minutes, in memory only" in page.text
+    # How the place and settings are remembered: in the browser, and not with cookies.
+    assert ("Your place and your settings are remembered in your own browser, not on the site, "
+            "and without cookies.") in short
+    browser = page.text[page.text.index('<h2 id="browser">'):page.text.index('<h2 id="reminders">')]
+    assert "It does this without cookies." in browser
+    assert "called local storage" in browser
+    assert "The site keeps no copy of these notes." in browser
+    assert "your blurred position and your pass settings when the page asks for your passes" in browser
+    assert "Each browser and each device keeps its own" in browser
     # Without the slash it leads to the page.
     assert client.get("/privacy", follow_redirects=False).status_code in (301, 307, 308)
     assert client.get("/privacy").status_code == 200
@@ -251,6 +260,23 @@ def test_the_code_keeps_the_privacy_pages_promises():
     farthest_km = math.hypot(0.005 * 111.32, 0.005 * 111.32)
     assert 0.75 < farthest_km < 0.80
     assert farthest_km * 0.6214 < 0.5
+    # "It does this without cookies", in "local storage", and "no cookies set
+    # by this site": the page's code keeps its notes there and nowhere else,
+    # and neither it nor the server ever sets a cookie.
+    assert app.count("window.localStorage.setItem(") == 1
+    scripts = [ROOT / "web" / "app.js", ROOT / "web" / "map.js",
+               ROOT / "vendor/iss_track/custom_components/iss_track/www/iss-track-shared.js"]
+    for path in scripts + sorted((ROOT / "server").glob("*.py")):
+        code = path.read_text(encoding="utf-8")
+        for word in ("document.cookie", "set_cookie", "Set-Cookie", "sessionStorage", "indexedDB"):
+            assert word not in code, (path.name, word)
+    # "your blurred position and your pass settings when the page asks for
+    # your passes": that request carries those, and nothing else the page keeps.
+    sent = app[:app.index("fetch(`/api/passes?${params}`")]
+    sent = sent[sent.rindex("new URLSearchParams({"):sent.rindex("});")]
+    assert re.findall(r"^\s+(\w+):", sent, re.M) == [
+        "latitude", "longitude", "qualities", "faintest_magnitude", "evening", "morning", "sky_limit",
+    ]
     # "Nothing is loaded from YouTube until you open the video": the frame
     # has no address of its own until the page's code gives it one.
     # The page itself names no video at all: it asks the site which stream
