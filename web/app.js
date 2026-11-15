@@ -878,7 +878,7 @@ function elementsAge(track) {
   pill.textContent = `Elements ${age}`;
   pill.title = tle.stale
     ? 'OUT OF DATE: the orbital elements have not refreshed for more than three days, so positions and passes drift.'
-    : 'ORBITAL ELEMENTS: fetched from Celestrak every two hours. Positions and passes come from this set.';
+    : 'ORBITAL ELEMENTS: fetched from CelesTrak every two hours. Positions and passes come from this set.';
   // New elements mean new passes.
   if (elementsSeen !== null && elementsSeen !== tle.fetched_at && data) load();
   elementsSeen = tle.fetched_at;

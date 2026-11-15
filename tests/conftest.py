@@ -1,4 +1,4 @@
-"""Fixtures: a fixed clock, a pinned element set, and fake Celestrak,
+"""Fixtures: a fixed clock, a pinned element set, and fake CelesTrak,
 Open-Meteo and YouTube answers, so no test touches the network or today's date.
 
 The element set and observer are the integration's own test fixtures, so the
@@ -76,7 +76,7 @@ def youtube_search(streams: list[tuple[str, str]]) -> dict:
 
 
 class FakeInternet:
-    """Answers Celestrak, Open-Meteo and YouTube's API, and counts the calls."""
+    """Answers CelesTrak, Open-Meteo and YouTube's API, and counts the calls."""
 
     def __init__(self, *, cover: int = 10, celestrak_ok: bool = True) -> None:
         self.cover = cover

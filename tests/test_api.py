@@ -216,6 +216,16 @@ def test_the_privacy_page_is_served_and_says_what_is_true(client):
     assert "The log does not record your internet address." in page.text
     assert "Nothing is loaded from YouTube until you open the video." in page.text
     assert "Cloudflare says this uses no cookies" in page.text
+    # Who records a visitor's internet address: Cloudflare, and not the site.
+    # It is said at the top as well as in its own section.
+    short = page.text[page.text.index('<h2 id="short">'):page.text.index('<h2 id="location">')]
+    assert ("Your internet address (IP address) is recorded by Cloudflare, the company that delivers the site, "
+            "and not by the site itself.") in short
+    visits = page.text[page.text.index('<h2 id="visits">'):page.text.index('<h2 id="services">')]
+    assert '<h2 id="visits">Cloudflare and your internet address</h2>' in visits
+    assert "it is Cloudflare, not this site, that records your internet address (IP address)" in visits
+    # The site does see the address for a moment, and the page keeps saying so.
+    assert "counts requests per internet address for a few minutes, in memory only" in page.text
     # Without the slash it leads to the page.
     assert client.get("/privacy", follow_redirects=False).status_code in (301, 307, 308)
     assert client.get("/privacy").status_code == 200
@@ -224,7 +234,14 @@ def test_the_privacy_page_is_served_and_says_what_is_true(client):
 def test_the_code_keeps_the_privacy_pages_promises():
     # "It keeps a log of requests": the container runs with one. Turning it
     # off, or logging more than the page says, means rewriting the page.
-    assert "--no-access-log" not in (ROOT / "Dockerfile").read_text(encoding="utf-8").split("CMD")[-1]
+    command = (ROOT / "Dockerfile").read_text(encoding="utf-8").split("CMD")[-1]
+    assert "--no-access-log" not in command
+    # "it is Cloudflare, not this site, that records your internet address":
+    # the log shows the tunnel's own address. Telling the server to trust the
+    # proxy's forwarded address would write each visitor's into it.
+    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    for setting in ("--proxy-headers", "--forwarded-allow-ips", "FORWARDED_ALLOW_IPS"):
+        assert setting not in command and setting not in compose, setting
     # "to within about half a mile": two decimal places, rounded in the browser
     # before anything is sent. Half the diagonal of a 0.01 degree square at the
     # equator, where it is largest, is the farthest the true spot can be.
@@ -291,7 +308,7 @@ def test_the_footer_credits_the_author_first_and_esa_last(client):
     page = client.get("/").text
     foot = page[page.index('<footer class="foot">'):page.index("</footer>")]
     order = [foot.index(name) for name in (
-        "Matthew Baker", ">sgp4<", ">Celestrak<", ">astronomy.browser.js<", ">Open-Meteo<", ">ESA ISS Tracker<",
+        "Matthew Baker", ">sgp4<", ">CelesTrak<", ">astronomy.browser.js<", ">Open-Meteo<", ">ESA ISS Tracker<",
     )]
     assert order == sorted(order)
     assert 'href="https://github.com/mattbratt"' in foot
@@ -303,6 +320,32 @@ def test_the_footer_credits_the_author_first_and_esa_last(client):
     credits = credits[credits.index('<h2 id="credits">'):]
     assert credits.index("Matthew Baker") < credits.index("sgp4") < credits.index("ESA ISS Tracker")
     assert credits.index("ESA ISS Tracker") > credits.index("Open-Meteo")
+
+
+def test_every_page_links_to_the_changelog_and_the_issues_board(client):
+    repo = "https://github.com/mattbratt/iss_track_web"
+    for path in ("/", "/guide/", "/privacy/"):
+        page = client.get(path).text
+        foot = page[page.index('<footer class="foot">'):page.index("</footer>")]
+        assert f'<a href="{repo}/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>' in foot, path
+        assert f'<a href="{repo}/issues" rel="noopener">Report a problem or suggest an improvement</a>' in foot, path
+        assert f'<a href="{repo}" rel="noopener">Source</a>' in foot, path
+        assert foot.index(">Changelog<") < foot.index(">Report a problem") < foot.index(">Source<"), path
+    assert (ROOT / "CHANGELOG.md").is_file()
+
+
+def test_celestrak_is_spelled_its_own_way_and_linked_to_its_site(client):
+    for path in ("README.md", "web/index.html", "web/app.js", "web/guide/index.html", "web/privacy/index.html",
+                 "server/hub.py"):
+        text = (ROOT / path).read_text(encoding="utf-8")
+        assert "CelesTrak" in text, path
+        assert "Celestrak" not in text, path
+    for path in ("/", "/guide/"):
+        assert '<a href="https://celestrak.org/" rel="noopener">CelesTrak</a>' in client.get(path).text, path
+    guide = client.get("/guide/").text
+    trust = guide[guide.index('<h2 id="trust">'):guide.index('<h2 id="credits">')]
+    assert 'published by <a href="https://celestrak.org/" rel="noopener">CelesTrak</a>' in trust
+    assert "[CelesTrak](https://celestrak.org/)" in (ROOT / "README.md").read_text(encoding="utf-8")
 
 
 def test_what_is_kept_is_said_on_the_privacy_page_only(client):

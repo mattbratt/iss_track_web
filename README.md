@@ -4,7 +4,7 @@ A website that tracks the International Space Station on a live map and tells yo
 
 It predicts every pass you can actually see: the station in sunlight, your sky dark, and the station high enough to spot. Each pass is rated from Poor to Excellent with an estimated brightness, and you choose which ones count. When the station crosses your sky unseen, it says why.
 
-See the [changelog](CHANGELOG.md) for what is new in each version.
+See the [changelog](CHANGELOG.md) for what is new in each version. Found a problem, or have an idea for an improvement? Open an [issue](https://github.com/mattbratt/iss_track_web/issues).
 
 ## What it shows
 
@@ -72,7 +72,7 @@ Things worth knowing:
 
 ## Running it
 
-The site is one small container. It fetches fresh orbital elements from Celestrak every two hours, keeps the last good set on disk, and asks Open-Meteo for places and sky forecasts. Browsers only share a location over HTTPS, so put it behind HTTPS before sharing the address.
+The site is one small container. It fetches fresh orbital elements from [CelesTrak](https://celestrak.org/) every two hours, keeps the last good set on disk, and asks Open-Meteo for places and sky forecasts. Browsers only share a location over HTTPS, so put it behind HTTPS before sharing the address.
 
 ### On a Synology NAS with a Cloudflare Tunnel
 
@@ -132,7 +132,7 @@ If the lookup fails (a wrong key, the allowance used up, YouTube unreachable) th
 |---|---|---|
 | `YOUTUBE_API_KEY` | none | A YouTube Data API v3 key, so the site finds NASA's current live stream every hour. Without it the stream built into the version is shown |
 | `ISS_TRACK_DATA_DIR` | `./data` | Where the cached orbital elements and the last live stream found are kept |
-| `ISS_TRACK_TRUST_PROXY` | `0` | Set to `1` behind a tunnel or reverse proxy, so request limits apply per visitor rather than per proxy |
+| `ISS_TRACK_TRUST_PROXY` | `0` | Set to `1` behind a tunnel or reverse proxy, so request limits apply per visitor rather than per proxy. It also tells browsers to keep using HTTPS for the site for a year (`Strict-Transport-Security`), so set it only where the site is reached over HTTPS |
 
 ## Development
 
@@ -146,11 +146,22 @@ pytest vendor/iss_track/tests
 
 To move to a newer engine, check out the new tag inside `vendor/iss_track` and commit the submodule change.
 
+### Lighter copies of the engine's files
+
+The integration's fonts, pictures and Moon library are made for a dashboard on a home network. The public site sends smaller copies of a few of them from `web/assets`, and leaves the originals alone: the fonts as WOFF2 in a Latin file and a file with the rest, the Moon picture at 128 pixels, and the library author's own minified build of the Moon library. `tools/asset_sources.json` records which originals the copies were made from, and a test fails when a newer engine changes one. Then make them again:
+
+```
+pip install fonttools brotli pillow
+python tools/build_assets.py
+```
+
+The script prints the `unicode-range` lines for `web/site.css`. The minified Moon library is not made by the script; it names the address to fetch it from.
+
 ## Credits
 - Made by [Matthew Baker](https://github.com/mattbratt).
 - Uses [`sgp4`](https://github.com/brandon-rhodes/python-sgp4) for orbital calculations.
 - Uses [`astronomy.browser.js`](https://github.com/cosinekitty/astronomy) for moon position calculations.
-- Orbital elements courtesy of [Celestrak](https://celestrak.org/).
+- Orbital elements courtesy of [CelesTrak](https://celestrak.org/).
 - Place search and sky forecasts from [Open-Meteo](https://open-meteo.com/).
 - Map styling inspired by the European Space Agency's [ESA ISS Tracker](https://isstracker.spaceflight.esa.int/). Everything else is its own implementation.
 

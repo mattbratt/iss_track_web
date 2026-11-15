@@ -4,17 +4,50 @@
  * map page; the top bar, the place picker and the footer are the website's.
  * Pills and the sky dome are styled by the shared module at runtime.
  */
+/*
+ * The fonts are the integration's own, as WOFF2 and in two files each: the
+ * Latin letters every page uses, and the rest of the font, which a browser
+ * fetches only when a page shows a character from it (a place name such as
+ * Krakow in its own spelling). The ranges are printed by tools/build_assets.py
+ * and must not overlap, or the larger file is fetched for every visit.
+ */
 @font-face {
   font-family: 'Roboto Condensed';
-  src: url('/vendor/fonts/RobotoCondensed-Regular.ttf') format('truetype');
+  src: url('/assets/fonts/RobotoCondensed-Regular.latin.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Roboto Condensed';
-  src: url('/vendor/fonts/RobotoCondensed-Bold.ttf') format('truetype');
+  src: url('/assets/fonts/RobotoCondensed-Regular.more.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-01B0, U+01F0-01FF, U+0218-021B, U+0237, U+0259, U+02C7-02D9,
+    U+02DB, U+02DD, U+02F3-0303, U+0309-030F, U+0323, U+0384-03D6, U+0400-0513, U+1E00-1E01,
+    U+1E3E-1E3F, U+1E80-1E85, U+1EA0-1EF9, U+1F4D, U+2070-208E, U+20A3-20AB, U+20B1-20BD,
+    U+2105-2116, U+2126-212E, U+215B-215E, U+2202-2211, U+221A-222B, U+2248, U+2260-2265, U+25CA,
+    U+EE01-EE02, U+F6C3, U+FB01-FB04, U+FFFC;
+}
+@font-face {
+  font-family: 'Roboto Condensed';
+  src: url('/assets/fonts/RobotoCondensed-Bold.latin.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Roboto Condensed';
+  src: url('/assets/fonts/RobotoCondensed-Bold.more.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-01B0, U+01F0-01FF, U+0218-021B, U+0237, U+0259, U+02C7-02D9,
+    U+02DB, U+02DD, U+02F3-0303, U+0309-030F, U+0323, U+0384-03D6, U+0400-0513, U+1E00-1E01,
+    U+1E3E-1E3F, U+1E80-1E85, U+1EA0-1EF9, U+1F4D, U+2070-208E, U+20A3-20AB, U+20B1-20BD,
+    U+2105-2116, U+2126-212E, U+215B-215E, U+2202-2211, U+221A-222B, U+2248, U+2260-2265, U+25CA,
+    U+EE01-EE02, U+F6C3, U+FB01-FB04, U+FFFC;
 }
 
 :root {

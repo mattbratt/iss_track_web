@@ -33,7 +33,8 @@
       <li>The site does not ask who you are.</li>
       <li>Your location is blurred in your browser before it is sent anywhere. The site learns it only to within about half a mile (0.8 km): the neighborhood, not the street or the building.</li>
       <li>The server keeps a log of requests. It holds that blurred location, and not your internet address.</li>
-      <li>Visits are counted, without cookies, by Cloudflare, the company that delivers the site.</li>
+      <li>Your internet address (IP address) is recorded by Cloudflare, the company that delivers the site, and not by the site itself.</li>
+      <li>Visits are counted, without cookies, by Cloudflare.</li>
       <li>Nothing is sold, and nothing is shared for advertising.</li>
     </ul>
 
@@ -63,15 +64,15 @@
     <p>The bell gives you a calendar file or a calendar address. Both are made from your place and your pass settings, and the address contains them: the place's name, its rounded position, and the settings. Keep that in mind before you share the address with anyone.</p>
     <p>A calendar that subscribes to the address, such as Google Calendar, Outlook or Apple Calendar, fetches it from that company's own servers every few hours. The company then knows the address, and so the place in it. What it does with that is covered by its own privacy policy.</p>
 
-    <h2 id="visits">Counting visits</h2>
-    <p>The site reaches you through Cloudflare. Like any company that carries web traffic, Cloudflare sees the internet address (IP address) of each visitor and what was asked for, which includes the blurred position in a request for passes.</p>
+    <h2 id="visits">Cloudflare and your internet address</h2>
+    <p>The site reaches you through Cloudflare, and it is Cloudflare, not this site, that records your internet address (IP address). Like any company that carries web traffic, Cloudflare sees the address of each visitor and what was asked for, which includes the blurred position in a request for passes. What it keeps, and for how long, is covered by its own privacy policy.</p>
     <p>Cloudflare also adds a small script to each page, which counts page views and measures how quickly the pages load. Cloudflare says this uses no cookies, stores nothing in your browser, and does not follow you from one website to another.</p>
     <p>The site's owner sees the results as totals: how many visits there were, from which countries, on which kinds of device and browser, and which internet addresses made the most requests. That is used to keep the site working and to see how much it is used, and for nothing else. Cloudflare's handling of this is covered by <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">its privacy policy</a>.</p>
 
     <h2 id="services">Other services</h2>
     <ul>
       <li><b>Open-Meteo</b> provides the place search and the sky forecast. The site's server asks it, so Open-Meteo receives the search text or the rounded position from the server, and never hears from your browser.</li>
-      <li><b>Celestrak</b> provides the station's orbit data. The server downloads it, and nothing about visitors is sent.</li>
+      <li><b>CelesTrak</b> provides the station's orbit data. The server downloads it, and nothing about visitors is sent.</li>
       <li><b>YouTube</b> provides the live video from the station. Nothing is loaded from YouTube until you open the video. Once you do, YouTube sees your internet address and may set its own cookies, under Google's privacy policy. To know which video that is, the site's server asks YouTube about once an hour which of NASA's streams is live, and nothing about visitors is sent.</li>
     </ul>
     <p>The page loads its pictures, fonts and scripts from the site itself. Apart from Cloudflare's counting script, nothing on it comes from anywhere else.</p>
@@ -95,7 +96,7 @@
 </div>
 
 <footer class="foot">
-  <p>ISS Track (web) is free and open source. <a href="/guide/">Guide</a> · <a href="https://github.com/mattbratt/iss_track_web" rel="noopener">Source</a></p>
+  <p>ISS Track (web) is free and open source. <a href="/guide/">Guide</a> · <a href="https://github.com/mattbratt/iss_track_web/blob/main/CHANGELOG.md" rel="noopener">Changelog</a> · <a href="https://github.com/mattbratt/iss_track_web/issues" rel="noopener">Report a problem or suggest an improvement</a> · <a href="https://github.com/mattbratt/iss_track_web" rel="noopener">Source</a></p>
 </footer>
 </body>
 </html>

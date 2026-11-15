@@ -7,6 +7,7 @@ transport swapped.
 from __future__ import annotations
 
 import logging
+import mimetypes
 import os
 from datetime import datetime, timezone
 from contextlib import asynccontextmanager
@@ -37,6 +38,13 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 # It must stay quiet: the live video lookup's address carries the API key.
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
+# The container's Python image carries no system list of file types, and
+# Python's own list has no fonts in it, so a font went out as
+# "application/octet-stream": a type a proxy will not compress and a strict
+# browser may refuse.
+mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("font/ttf", ".ttf")
+
 USER_AGENT = "iss-track-web (https://github.com/mattbratt/iss_track_web)"
 # Cloudflare Web Analytics, for a site hosted behind Cloudflare with it turned
 # on: Cloudflare adds one script to each page, loaded from the first host, and
@@ -55,6 +63,12 @@ SECURITY_HEADERS = {
         "frame-src https://www.youtube.com; base-uri 'none'; frame-ancestors 'self'"
     ),
 }
+# Sent only behind a tunnel or proxy (ISS_TRACK_TRUST_PROXY), where visitors
+# arrive over https: it tells a browser to use https for this host for the
+# next year, so a typed or old http address never leaves the browser in the
+# clear. It names this host alone, not the domain's other names. A browser
+# ignores it on a plain http reply, such as the address on the home network.
+HSTS = "max-age=31536000"
 
 # How long browsers and the proxy in front may keep a file without asking.
 # The page, its scripts and its styles change with every release and their
@@ -155,6 +169,8 @@ async def security_headers(request: Request, call_next):
     response = await call_next(request)
     for name, value in SECURITY_HEADERS.items():
         response.headers.setdefault(name, value)
+    if getattr(request.app.state, "trust_proxy", False):
+        response.headers.setdefault("Strict-Transport-Security", HSTS)
     if 300 <= response.status_code < 400 and "location" in response.headers:
         path = same_site_path(response.headers["location"], request)
         if path:

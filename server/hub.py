@@ -1,7 +1,7 @@
 """The hub: orbital elements, passes, sky and places for any observer.
 
 All arithmetic lives in the integration's engine. This module decides when
-to ask the engine, caches the answers, and talks to Celestrak and Open-Meteo.
+to ask the engine, caches the answers, and talks to CelesTrak and Open-Meteo.
 Its timings and limits are the integration's own, read from its const module,
 so the website and the integration behave the same way.
 """
@@ -274,7 +274,7 @@ class Hub:
             response.raise_for_status()
             orbit = engine.Orbit(*engine.parse_tle(response.text))
         except (httpx.HTTPError, engine.OrbitError) as err:
-            _LOGGER.warning("Could not refresh ISS orbital elements from Celestrak: %s", err)
+            _LOGGER.warning("Could not refresh ISS orbital elements from CelesTrak: %s", err)
             return False
         changed = self.orbit is None or orbit.line1 != self.orbit.line1
         self.orbit = orbit
@@ -319,7 +319,7 @@ class Hub:
 
     def _require_orbit(self) -> engine.Orbit:
         if self.orbit is None:
-            raise NotReady("No orbital elements yet: Celestrak could not be reached")
+            raise NotReady("No orbital elements yet: CelesTrak could not be reached")
         return self.orbit
 
     # ----- passes ---------------------------------------------------------

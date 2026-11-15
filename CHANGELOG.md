@@ -2,6 +2,20 @@
 
 All notable changes to ISS Track (web) are listed here, newest first.
 
+## 1.5.0 - 2026-11-15
+
+### Changed
+- **The pages are lighter.** A first visit downloads about 40% less, and nothing looks different. The two fonts are sent as WOFF2 and split in two: the Latin letters every page uses (25 KB each, where the whole font was 145 KB), and the rest of the font, which a browser fetches only when a page shows a character from it, such as a place name in Polish or Russian. The Moon's position is computed by the author's own minified build of the same library, a quarter of the size, and the Moon picture is the 128 pixels its name says, where it was 400.
+- **The privacy page says who records your internet address.** Cloudflare does, as the company that delivers the site; the site itself does not. The page said so under "Counting visits" and now says it in the short version at the top as well, and that section is named "Cloudflare and your internet address".
+- **CelesTrak is spelled the way CelesTrak spells it**, and its name links to [celestrak.org](https://celestrak.org/) in the guide and the README as well as the footer.
+
+### Added
+- **Links to the changelog and to the issues board** at the bottom of every page, for seeing what changed and for reporting a problem or suggesting an improvement. The guide's footer also links to the source.
+- **Browsers are told to stay on HTTPS.** Behind a tunnel or proxy (`ISS_TRACK_TRUST_PROXY`) every reply carries a `Strict-Transport-Security` header for this host, for one year, so an old or typed `http` address is turned into `https` by the browser itself before anything is sent.
+
+### Fixed
+- **Fonts are sent as fonts.** In the container they went out as `application/octet-stream`, a type a proxy does not compress.
+
 ## 1.4.0 - 2026-11-15
 
 ### Added

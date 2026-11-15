@@ -16,7 +16,7 @@ const DAYIMAGESRC = '/vendor/images/mapday.jpg';
 const NIGHTIMAGESRC = '/vendor/images/mapnight.jpg';
 const ISSIMAGESRC = '/vendor/images/iss_tiny.png';
 const SUNIMAGESRC = '/vendor/images/sun_128.png';
-const MOONIMAGESRC = '/vendor/images/moon_128.png';
+const MOONIMAGESRC = '/assets/images/moon_128.png';
 
 // Everything about the orbit comes from the service, which runs the
 // integration's engine. This page draws the track it is given and

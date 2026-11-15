@@ -1,0 +1,31 @@
+{
+  "fonts/RobotoCondensed-Regular.latin.woff2": {
+    "made_from": "fonts/RobotoCondensed-Regular.ttf",
+    "sha256": "2af71369b6e1ab597407c5d720ca6e3fcf33554762c14953aa21dbb8667c55f0"
+  },
+  "fonts/RobotoCondensed-Regular.more.woff2": {
+    "made_from": "fonts/RobotoCondensed-Regular.ttf",
+    "sha256": "2af71369b6e1ab597407c5d720ca6e3fcf33554762c14953aa21dbb8667c55f0"
+  },
+  "fonts/RobotoCondensed-Bold.latin.woff2": {
+    "made_from": "fonts/RobotoCondensed-Bold.ttf",
+    "sha256": "9bc003d6f29ab9a6c80c30201c977b07ba01cca926446ddd313d0b7869cab3ef"
+  },
+  "fonts/RobotoCondensed-Bold.more.woff2": {
+    "made_from": "fonts/RobotoCondensed-Bold.ttf",
+    "sha256": "9bc003d6f29ab9a6c80c30201c977b07ba01cca926446ddd313d0b7869cab3ef"
+  },
+  "images/moon_128.png": {
+    "made_from": "images/moon_128.png",
+    "sha256": "8bdabd25806aed911c697b59cd67fd1e78f89722b586d593e5dadaf536830c5c"
+  },
+  "images/iss_tiny.png": {
+    "made_from": "images/iss_tiny.png",
+    "sha256": "8baaab0fa700e6b151924aa738f8cb12e1a6a188a33081c82cbc8a35946ad265"
+  },
+  "astronomy.browser.min.js": {
+    "made_from": "astronomy.browser.js",
+    "sha256": "02da6387f6dbd3c262e5f11ac98302766488c91563490f07bed640f926daa290",
+    "fetched_from": "https://raw.githubusercontent.com/cosinekitty/astronomy/826e26ff3a6dc03ee46658b1138fef582d96c5d9/source/js/astronomy.browser.min.js"
+  }
+}
