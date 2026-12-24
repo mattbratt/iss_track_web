@@ -44,7 +44,7 @@ The file and the feed carry the place and the settings you had when you made the
 
 ## The guide
 
-The question mark in the top bar opens a plain-language guide at `/guide`: what the map shows, why passes happen at dusk and dawn, a gentle chapter on orbits, how to read a pass, the settings, and what to do when you step outside.
+The question mark in the top bar opens a plain-language, illustrated guide at `/guide`: what the map shows, the four map views, why passes happen at dusk and dawn, a gentle chapter on orbits, how to read a pass, the settings, and what to do when you step outside.
 
 ## Pass settings
 

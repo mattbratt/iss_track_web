@@ -2,6 +2,24 @@
 
 All notable changes to ISS Track (web) are listed here, newest first.
 
+## 1.7.0 - 2026-12-23
+
+### Added
+- **An illustrated guide.** It follows one real pass over Philadelphia, from 13 minutes before the station arrives until it fades out. The screens in it are captures of the site itself.
+  - **A new chapter, "Four ways to see the Earth"**, shows the four map views within the same minute and says what each is best for and how to read it.
+  - Numbered pictures explain the map and the card for your next pass.
+  - New drawings: why the station is lit when you are in the dark, when in the day to look, three laps landing farther west, sixty days of passes, the height of a pass measured in fists, a brightness scale, and a pass across the evening sky.
+  - The settings, the place picker and the reminders each have a picture beside the words.
+- **A Chapters menu in the guide on phones**, where the list of chapters used to be hidden.
+
+### Changed
+- Distances in the guide give miles first, with kilometers beside them.
+- The advice for going outside follows the pass in the picture, step by step.
+
+### Fixed
+- The guide said each lap lands about 2,300 km farther west. At the equator it is about 1,600 miles (2,600 km).
+- The guide said runs of evening or morning passes last a week or two. They usually last a few weeks.
+
 ## 1.6.0 - 2026-12-23
 
 ### Added
