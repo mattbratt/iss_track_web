@@ -8,7 +8,8 @@ See the [changelog](CHANGELOG.md) for what is new in each version. Found a probl
 
 ## What it shows
 
-- The station's position on a world map with day and night shading and its orbit paths, 1.5 hours ahead and behind.
+- The station's position over the Earth with day and night shading and its orbit paths, 1.5 hours ahead and behind.
+- Four views of the Earth, chosen with the button on the map and remembered in the browser: a flat map, a globe you can turn, a chart centered on your place with true directions and distances, and the view straight down from the station.
 - Latitude, longitude, altitude, speed and ISS time, in miles or kilometers.
 - Every pass you can see in the next 10 days from the place you are watching from, with the next matching pass drawn in green on the map and a blue ring showing where the station has to be for you to see it.
 - A note when the station is about to cross your sky with nothing to see, and why: it is in Earth's shadow, or your sky is too bright. That stretch of track is drawn dashed and gray.
@@ -157,13 +158,26 @@ python tools/build_assets.py
 
 The script prints the `unicode-range` lines for `web/site.css`. The minified Moon library is not made by the script; it names the address to fetch it from.
 
+### The pictures of the Earth
+
+The Earth is drawn from two pictures by NASA Earth Observatory, cut into tiles at five sizes in `web/assets/earth`. A page fetches only the tiles in view, at a size at least as sharp as its screen. The originals are not in this repository; `tools/build_earth.py` names their addresses and makes the tiles:
+
+```
+pip install numpy pillow
+python tools/build_earth.py <folder with the two originals>
+```
+
+Browsers keep a tile for a year, so a change to the pictures needs a new edition number in the tool, in `web/earth.js` and in the preload lines of `web/index.html`. The tests check that they agree.
+
+The views' geometry is in `web/views.js`, which draws nothing and is tested on its own. `web/earth.js` draws the Earth with WebGL 2. A browser without it gets the flat map only, from `web/plain-earth.js`.
+
 ## Credits
 - Made by [Matthew Baker](https://github.com/mattbratt).
 - Uses [`sgp4`](https://github.com/brandon-rhodes/python-sgp4) for orbital calculations.
 - Uses [`astronomy.browser.js`](https://github.com/cosinekitty/astronomy) for moon position calculations.
 - Orbital elements courtesy of [CelesTrak](https://celestrak.org/).
 - Place search and sky forecasts from [Open-Meteo](https://open-meteo.com/).
-- Map styling inspired by the European Space Agency's [ESA ISS Tracker](https://isstracker.spaceflight.esa.int/). Everything else is its own implementation.
+- Pictures of the Earth from [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/): Blue Marble Next Generation by day, Black Marble by night. NASA does not endorse this site.
 
 ## License
 MIT License

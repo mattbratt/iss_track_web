@@ -44,6 +44,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 # browser may refuse.
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("font/ttf", ".ttf")
+mimetypes.add_type("image/webp", ".webp")
 
 USER_AGENT = "iss-track-web (https://github.com/mattbratt/iss_track_web)"
 # Cloudflare Web Analytics, for a site hosted behind Cloudflare with it turned
@@ -78,6 +79,10 @@ HSTS = "max-age=31536000"
 # reaches visitors late. Pictures and fonts change only with the engine.
 REVALIDATE = "no-cache"
 KEEP_A_DAY = "public, max-age=86400"
+# The Earth's tiles carry an edition number in their address and never change
+# under it (tools/build_earth.py), so nobody has to ask for one twice.
+EARTH = "/assets/earth/"
+KEEP_A_YEAR = "public, max-age=31536000, immutable"
 KEPT_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".ttf", ".woff", ".woff2")
 CHECKED_SUFFIXES = (".html", ".js", ".mjs", ".css")
 FAVICON = WEB / "assets" / "images" / "iss_tiny.png"
@@ -94,7 +99,9 @@ def cache_policy(path: str, status: int) -> str | None:
         return None
     lower = path.lower()
     if lower.endswith(KEPT_SUFFIXES):
-        return KEEP_A_DAY if status in (200, 206, 304) else REVALIDATE
+        if status not in (200, 206, 304):
+            return REVALIDATE
+        return KEEP_A_YEAR if lower.startswith(EARTH) else KEEP_A_DAY
     last = lower.rsplit("/", 1)[-1]
     if lower.endswith(CHECKED_SUFFIXES) or "." not in last:
         # A page ("/", "/guide/") or one of its scripts and styles.

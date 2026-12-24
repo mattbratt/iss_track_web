@@ -2,6 +2,27 @@
 
 All notable changes to ISS Track (web) are listed here, newest first.
 
+## 1.6.0 - 2026-12-23
+
+### Added
+- **Four ways to see the Earth.** A button on the map chooses between them, and the browser remembers the choice. New visitors still start on the flat map.
+  - **Flat map**: the whole world at once, as before.
+  - **Globe**: the Earth as a ball with the orbit drawn at its true height around it. It keeps the station in view. Drag to turn it, and a Follow button appears that takes you back to the station.
+  - **From your place**: a chart centered on the place you are watching from, with true directions and distances: compass marks around the edge, and rings every 1,000 miles or kilometers. Without a place, it asks for one first.
+  - **From the station**: looking straight down from the station's height, out to its horizon, which is about 1,400 miles (2,300 km) away.
+- **New pictures of the Earth, from NASA Earth Observatory**: Blue Marble Next Generation by day and Black Marble, with its city lights, by night. The land is brightened a little, so it is easier to make out on a screen.
+- `tools/build_earth.py`, which cuts NASA's pictures into the tiles the map uses.
+
+### Changed
+- **The map is sharp on every screen.** It used to be drawn in page pixels from pictures 1,920 pixels wide, so it looked soft on phones and other high-resolution screens. The new pictures are up to 21,600 pixels wide, cut into small tiles, and a page fetches only the tiles in view at the sharpness its screen can show. The first pictures weigh less than the two they replace.
+- **Day fades into night** across the width of twilight, where there used to be a hard line.
+- The rings on the map carry on across the date line, where they used to run off the edge.
+- **The guide describes the views**, and says what the green circle around the station really is: the ground within about 1,200 miles (2,000 km). It used to say the station was above the horizon only inside it, and that area is larger. The privacy page lists the chosen view among the things your browser remembers.
+- **Credits.** NASA Earth Observatory is credited for the pictures of the Earth. The old map pictures are no longer used.
+
+### Fixed
+- In full screen on a very wide display, the flat map no longer runs off the bottom of the screen.
+
 ## 1.5.1 - 2026-11-15
 
 ### Changed
@@ -49,7 +70,7 @@ All notable changes to ISS Track (web) are listed here, newest first.
 - **A privacy policy.** A page at `/privacy`, linked from the bottom of the site, says in plain language what happens to your location and how coarsely the site knows it (to within about half a mile), what the server's log holds, what your browser remembers, what a calendar address reveals, how visits are counted and which other services are involved. Statements about this used to be spread over the footer, the place picker, the guide and the README; they now live in that one place.
 
 ### Changed
-- **Credits.** The site is credited to Matthew Baker, first. The ESA ISS Tracker, whose map styling inspired this one, is credited last.
+- **Credits.** The site is credited to Matthew Baker, first.
 - **Cloudflare Web Analytics is allowed.** The content security policy lets a page load Cloudflare's analytics script and report to it, so a site hosted behind Cloudflare can count visits and measure page load times. They are the only two outside addresses the page may run code from or talk to. The policy used to refuse the script, which logged an error on every page load of the public site.
 - **The live video is fetched only when you open it.** The YouTube player used to load with every page, whether or not anyone watched.
 - **US spelling throughout**, on the pages and in the code.

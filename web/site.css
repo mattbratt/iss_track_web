@@ -170,13 +170,94 @@ a { color: var(--iss-text2); }
   flex-direction: column;
   position: relative;
 }
-#earthCanvas {
+/* The Earth, everything drawn over it, and the buttons that sit on it. The
+   menu may be taller than a phone's flat map, so nothing here is cut off. */
+#map-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
   border: 1px solid var(--iss-edge);
+  background: #0f1013;
+}
+#map-box.round { aspect-ratio: 5 / 3; }
+#map-box canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  background: #222;
-  height: auto;
-  aspect-ratio: 2 / 1;
+  height: 100%;
+}
+/* Up and down still scrolls the page on a phone; sideways turns the globe. */
+#earthCanvas.can-turn { cursor: grab; touch-action: pan-y; }
+#earthCanvas.turning { cursor: grabbing; }
+#earthCanvas.cursor-pointer { cursor: pointer; }
+.chip.on-map {
+  position: absolute;
+  top: 10px;
+  z-index: 2;
+  max-width: none;
+  background: rgba(20, 21, 24, 0.82);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.chip.on-map:hover { background: rgba(44, 46, 54, 0.94); }
+.chip.on-map[hidden], #view-menu[hidden] { display: none; }
+#view-button { left: 10px; }
+#follow { right: 10px; }
+#view-menu {
+  position: absolute;
+  top: 50px;
+  left: 10px;
+  z-index: 5;
+  width: 292px;
+  max-width: calc(100% - 20px);
+  padding: 6px;
+  background: var(--iss-drawer);
+  border: 1px solid var(--iss-edge);
+  border-radius: 10px;
+}
+#view-menu button {
+  display: grid;
+  grid-template-columns: 24px 1fr 18px;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  text-align: left;
+}
+#view-menu svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#view-menu b { display: block; font-size: 0.95rem; }
+#view-menu small { display: block; font-size: 0.8rem; line-height: 1.35; color: var(--iss-text2); }
+#view-menu .view-check { width: 18px; height: 18px; color: var(--iss-ok); visibility: hidden; }
+#view-menu [aria-checked="true"] { background: var(--iss-neutral-bg); }
+#view-menu [aria-checked="true"] .view-check { visibility: visible; }
+#map-caption {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 1;
+  max-width: 210px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(20, 21, 24, 0.72);
+  color: var(--iss-text2);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+#map-caption:empty { display: none; }
+@media (max-width: 480px) {
+  #map-box.round { aspect-ratio: 1 / 1.24; }
+  #map-box:not(.round) #view-name { display: none; }
+  #map-caption { right: 10px; max-width: none; background: none; text-align: center; }
 }
 #info-panel {
   background-color: var(--iss-panel);
@@ -250,19 +331,20 @@ a { color: var(--iss-text2); }
   pointer-events: none;
 }
 .tooltip-visible { display: block; }
-.cursor-pointer { cursor: pointer; }
-.cursor-default { cursor: default; }
 
 /* ----- full screen: the map alone ----- */
 :fullscreen body { background: #000; }
 :fullscreen .top, :fullscreen .foot, :fullscreen #passes { display: none; }
 :fullscreen #tracker-container {
   max-width: none;
-  height: 100%;
+  height: 100vh;
   justify-content: center;
   background: #000;
 }
-:fullscreen #earthCanvas { border: none; }
+/* The flat map keeps its shape and leaves room for the strip under it, on a
+   very wide screen too. A round view takes all the height there is. */
+:fullscreen #map-box { border: none; width: min(100%, (100vh - 80px) * 2); align-self: center; }
+:fullscreen #map-box.round { flex: 1 1 0; width: 100%; min-height: 0; aspect-ratio: auto; }
 
 /* ----- modals ----- */
 .modal {

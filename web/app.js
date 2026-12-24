@@ -22,6 +22,7 @@ const KEYS = {
   metric: 'iss_track_web.metric',
   open: 'iss_track_web.passes_open',
   remind: 'iss_track_web.remind',
+  view: 'iss_track_web.view',
 };
 const REMIND_CHOICES = [5, 10, 15, 30];
 const remember = {
@@ -317,7 +318,11 @@ function pushOverlay(state, now) {
   const p = state.pass || null;
   const unseen = unseenNow(now);
   map.setOverlay({
-    observer: observer ? { latitude: observer.latitude, longitude: observer.longitude } : null,
+    observer: observer ? {
+      latitude: observer.latitude,
+      longitude: observer.longitude,
+      name: observer.kind === 'here' ? 'your location' : observer.name,
+    } : null,
     pass: p ? { start: Date.parse(p.start), end: Date.parse(p.end) } : null,
     unseen: unseen ? { start: Date.parse(unseen.start), end: Date.parse(unseen.end) } : null,
   });
@@ -360,6 +365,7 @@ function tick() {
 const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const GRID_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg>';
 const HISTORY_SVG ='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>';
+let placeViewWaits = false;
 let searchTimer = null;
 let searchSeq = 0;
 
@@ -494,9 +500,11 @@ function chooseObserver(who) {
   }
   data = null;
   failure = null;
+  const openPlaceView = placeViewWaits;
   closeWhere();
   render();
   load();
+  if (openPlaceView) chooseView('place');
 }
 
 function openWhere() {
@@ -511,6 +519,21 @@ function openWhere() {
 
 function closeWhere() {
   $('whereModal').style.display = 'none';
+  placeViewWaits = false;
+}
+
+// ----- the map's view -----------------------------------------------------
+
+// The view from your place needs a place: without one, picking it opens the
+// place picker, and the view follows once a place is chosen.
+function chooseView(kind) {
+  if (kind === 'place' && !observer) {
+    openWhere();
+    placeViewWaits = true;
+    return;
+  }
+  remember.set(KEYS.view, kind);
+  map.setView(kind);
 }
 
 // ----- pass settings sheet ------------------------------------------------
@@ -940,7 +963,7 @@ document.addEventListener('visibilitychange', () => {
 applyUnits();
 render();
 map.onTrack(elementsAge);
-map.start();
+map.start({ kind: remember.get(KEYS.view, 'flat'), picked: chooseView });
 if (observer) load();
 else openWhere();
 window.setInterval(tick, 1000);

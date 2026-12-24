@@ -6,8 +6,10 @@
   <title>ISS Track</title>
   <meta name="description" content="The International Space Station on a live map, and the passes you can see from where you are." />
   <link rel="icon" href="/assets/images/iss_tiny.png" />
-  <link rel="preload" href="/vendor/images/mapday.jpg" as="image">
-  <link rel="preload" href="/vendor/images/mapnight.jpg" as="image">
+  <link rel="preload" href="/assets/earth/1/day/0/0_0.webp" as="image">
+  <link rel="preload" href="/assets/earth/1/day/0/1_0.webp" as="image">
+  <link rel="preload" href="/assets/earth/1/night/0/0_0.webp" as="image">
+  <link rel="preload" href="/assets/earth/1/night/0/1_0.webp" as="image">
   <link rel="preload" href="/assets/images/iss_tiny.png" as="image">
   <link rel="stylesheet" href="/site.css" />
   <script src="/assets/astronomy.browser.min.js" defer></script>
@@ -40,7 +42,21 @@
 </header>
 
 <main id="tracker-container">
-  <canvas id="earthCanvas" aria-label="World map with the station's position and tracks"></canvas>
+  <div id="map-box">
+    <canvas id="earthPicture" aria-hidden="true"></canvas>
+    <canvas id="earthCanvas" role="img" aria-label="Map of the Earth with the station's position and tracks"></canvas>
+    <button id="view-button" class="chip on-map" aria-haspopup="menu" aria-expanded="false" aria-controls="view-menu" title="MAP VIEW: choose how the Earth is drawn. Saved in this browser.">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg>
+      <span id="view-name">Flat map</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="chev"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div id="view-menu" role="menu" aria-label="Map view" hidden></div>
+    <button id="follow" class="chip on-map" title="FOLLOW THE STATION: turn the globe back to the station and keep it in view." hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      <span>Follow</span>
+    </button>
+    <div id="map-caption"></div>
+  </div>
   <div id="iss-tooltip" class="tooltip">Click to watch live video from the station</div>
   <div id="info-panel">
     <div id="primary-data">
@@ -88,7 +104,7 @@
 
 <footer class="foot">
   <p>New to this? Read the <a href="/guide/">guide</a>: how to see the station, and what everything on this page means.</p>
-  <p>Made by <a href="https://github.com/mattbratt" rel="noopener">Matthew Baker</a> · orbits by <a href="https://github.com/brandon-rhodes/python-sgp4" rel="noopener">sgp4</a> · orbital elements from <a href="https://celestrak.org/" rel="noopener">CelesTrak</a> · Moon by <a href="https://github.com/cosinekitty/astronomy" rel="noopener">astronomy.browser.js</a> · places and sky forecast by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> · map styling inspired by the <a href="https://isstracker.spaceflight.esa.int/" rel="noopener">ESA ISS Tracker</a></p>
+  <p>Made by <a href="https://github.com/mattbratt" rel="noopener">Matthew Baker</a> · orbits by <a href="https://github.com/brandon-rhodes/python-sgp4" rel="noopener">sgp4</a> · orbital elements from <a href="https://celestrak.org/" rel="noopener">CelesTrak</a> · Moon by <a href="https://github.com/cosinekitty/astronomy" rel="noopener">astronomy.browser.js</a> · places and sky forecast by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> · pictures of the Earth from <a href="https://science.nasa.gov/earth/earth-observatory/" rel="noopener">NASA Earth Observatory</a></p>
   <p><a href="/privacy/">Privacy</a> · <a href="https://github.com/mattbratt/iss_track_web/blob/main/CHANGELOG.md" rel="noopener">Changelog</a> · <a href="https://github.com/mattbratt/iss_track_web/issues" rel="noopener">Report a problem or suggest an improvement</a> · <a href="https://github.com/mattbratt/iss_track" rel="noopener">Home Assistant integration</a> · <a href="https://github.com/mattbratt/iss_track_web" rel="noopener">Source</a></p>
 </footer>
 

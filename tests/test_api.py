@@ -233,6 +233,15 @@ def test_the_privacy_page_is_served_and_says_what_is_true(client):
     assert "It does this without cookies." in browser
     assert "called local storage" in browser
     assert "The site keeps no copy of these notes." in browser
+    # Everything the page keeps is in the list, and nothing else is kept.
+    app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    kept = set(re.findall(r"'iss_track_web\.(\w+)'", app))
+    said = {"observer": "the place you last watched from", "recent": "up to five recent places",
+            "settings": "your pass settings", "metric": "miles or kilometers", "remind": "your reminder time",
+            "view": "which map view you chose", "passes_open": "whether the pass list was open"}
+    assert kept == set(said)
+    for words in said.values():
+        assert words in browser, words
     assert "your blurred position and your pass settings when the page asks for your passes" in browser
     assert "Each browser and each device keeps its own" in browser
     # Without the slash it leads to the page.
@@ -264,8 +273,9 @@ def test_the_code_keeps_the_privacy_pages_promises():
     # by this site": the page's code keeps its notes there and nowhere else,
     # and neither it nor the server ever sets a cookie.
     assert app.count("window.localStorage.setItem(") == 1
-    scripts = [ROOT / "web" / "app.js", ROOT / "web" / "map.js",
-               ROOT / "vendor/iss_track/custom_components/iss_track/www/iss-track-shared.js"]
+    scripts = sorted((ROOT / "web").glob("*.js")) + [
+        ROOT / "vendor/iss_track/custom_components/iss_track/www/iss-track-shared.js"]
+    assert len(scripts) >= 7
     for path in scripts + sorted((ROOT / "server").glob("*.py")):
         code = path.read_text(encoding="utf-8")
         for word in ("document.cookie", "set_cookie", "Set-Cookie", "sessionStorage", "indexedDB"):
@@ -330,22 +340,22 @@ def test_the_no_video_notice_is_on_the_page_and_stays_hidden_until_needed(client
     assert ".video-notice[hidden]" in client.get("/site.css").text
 
 
-def test_the_footer_credits_the_author_first_and_esa_last(client):
+def test_the_footer_credits_the_author_first_and_nasa_last(client):
     page = client.get("/").text
     foot = page[page.index('<footer class="foot">'):page.index("</footer>")]
     order = [foot.index(name) for name in (
-        "Matthew Baker", ">sgp4<", ">CelesTrak<", ">astronomy.browser.js<", ">Open-Meteo<", ">ESA ISS Tracker<",
+        "Matthew Baker", ">sgp4<", ">CelesTrak<", ">astronomy.browser.js<", ">Open-Meteo<", ">NASA Earth Observatory<",
     )]
     assert order == sorted(order)
     assert 'href="https://github.com/mattbratt"' in foot
     assert '<a href="/privacy/">Privacy</a>' in foot
-    # The ESA credit closes the credits line.
-    assert '>ESA ISS Tracker</a></p>' in foot
+    # NASA's credit closes the credits line.
+    assert '>NASA Earth Observatory</a></p>' in foot
 
     credits = client.get("/guide/").text
     credits = credits[credits.index('<h2 id="credits">'):]
-    assert credits.index("Matthew Baker") < credits.index("sgp4") < credits.index("ESA ISS Tracker")
-    assert credits.index("ESA ISS Tracker") > credits.index("Open-Meteo")
+    assert credits.index("Matthew Baker") < credits.index("sgp4") < credits.index("NASA Earth Observatory")
+    assert credits.index("NASA Earth Observatory") > credits.index("Open-Meteo")
 
 
 def test_every_page_links_to_the_changelog_and_the_issues_board(client):
